@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perchadas</title>
+<style>
+:root{--bg:#101a24;--cd:#182634;--in:#223445;--tx:#eef3f6;--mu:#8fa3b3;--ac:#ffb020;--ok:#5ad1a3;--no:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:auto;max-width:480px;padding:12px 12px 84px;color:var(--tx);font:16px/1.4 system-ui,sans-serif;
+background:repeating-linear-gradient(135deg,#101a24 0 14px,#122029 14px 28px)}
+.hd{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.hd h1{font-size:24px;margin:0;flex:1;letter-spacing:-.5px}
+.hd select{width:auto;margin:0;padding:8px}
+.c{background:var(--cd);border-radius:14px;padding:14px;margin:10px 0;border-left:4px solid var(--ac)}
+button,input,select{font:inherit;width:100%;margin:4px 0;padding:13px;border:0;border-radius:10px}
+input,select{background:var(--in);color:var(--tx)}
+button{background:var(--ac);color:#1a1200;font-weight:700}
+button.g{background:var(--in);color:var(--tx)}
+button:disabled{opacity:.4}
+.k{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--in)}
+.mu{color:var(--mu);font-size:14px}.no{color:var(--no)}.ok{color:var(--ok)}
+#cv{width:100%;border-radius:10px;background:#000}
+.big{font-size:72px;font-weight:800;text-align:center;color:var(--ac);line-height:1}
+.hide{display:none}
+.sm{width:auto!important;padding:6px 10px!important;margin:0!important}
+.badge{padding:3px 10px;border-radius:20px;color:#1a1200;font-weight:700;font-size:14px}
+.bar{height:10px;background:var(--in);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--no)}.dot.on{background:var(--ok)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:#0b131a;max-width:480px;margin:auto}
+.nav button{padding:12px 4px;font-size:14px}
+.row{display:flex;gap:6px}.row button{padding:10px 4px;font-size:14px}
+.pw{display:flex;gap:6px}.pw button{width:auto;padding:0 14px}
+ol{margin:6px 0 0;padding-left:20px}
+</style></head><body>
+
+<div class="hd">
+<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#ffb020"/><circle cx="8" cy="15" r="3" fill="#1a1200"/><path d="M12 18L28 24M12 18L10 27M28 24L30 27" stroke="#1a1200" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+<h1>Perchadas</h1>
+<select id="lg" onchange="sl(this.value)"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select>
+</div>
+
+<div id="au" class="c">
+<p data-i="tag" style="margin:0 0 8px"></p>
+<input id="em" type="email" data-p="em">
+<div class="pw"><input id="pw" type="password" data-p="pw"><button class="g" onclick="$('pw').type=$('pw').type=='password'?'text':'password'" data-i="show"></button></div>
+<input id="nk" maxlength="20" data-p="nk">
+<select id="rg"><option>México</option><option>Colombia</option><option>Argentina</option><option>España</option><option>Chile</option><option>Perú</option><option>Venezuela</option><option>EE.UU.</option><option>Rep. Dominicana</option><option>Brasil</option><option>Otro</option></select>
+<button onclick="cont()" data-i="go"></button>
+<button class="g" onclick="goo()" data-i="goo"></button>
+<div id="ae" class="no"></div>
+</div>
+
+<div id="ap" class="hide">
+<div class="c" id="hdc"></div>
+
+<div id="tr">
+<div class="c"><b data-i="how_t"></b><ol><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li></ol></div>
+<div class="c">
+<video id="vd" playsinline muted style="display:none"></video>
+<canvas id="cv" width="480" height="360"></canvas>
+<div class="dots" id="ck"></div>
+<div class="big" id="ct">0</div>
+<div id="ms" class="mu" style="text-align:center;min-height:22px"></div>
+<button id="b1" onclick="cam()" data-i="cam"></button>
+<button id="b3" class="hide" onclick="fin()" data-i="stop"></button>
+</div></div>
+<div id="tp" class="hide"></div>
+<div id="pf" class="hide"></div>
+<div id="ad" class="hide"></div>
+
+<div class="nav">
+<button id="n_tr" onclick="tab('tr')" data-i="tr"></button>
+<button id="n_tp" class="g" onclick="tab('tp')" data-i="tp"></button>
+<button id="n_pf" class="g" onclick="tab('pf')" data-i="pf"></button>
+<button id="n_ad" class="g hide" onclick="tab('ad')">Admin</button>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js"></script>
+<script>
+// Pega aquí la configuración de tu proyecto Firebase
+const CFG={apiKey:"AIzaSyD8G-y7WFEKZ25U7ORt5zpS91ISgibPmHM",authDomain:"perchadas.firebaseapp.com",projectId:"perchadas",appId:"1:635546742479:web:05af15f5700a86cd15d1ba"};
+const ADMIN="angelgrabielhiciano33@gmail.com";
+let auth,db,TS,FB=typeof firebase!=='undefined'&&CFG.apiKey!=='PEGA_AQUI';
+if(FB){try{firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();TS=firebase.firestore.FieldValue.serverTimestamp}catch(x){FB=false}}
+const $=i=>document.getElementById(i),vd=$('vd');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- Idiomas: [es, en, pt] ----
+const LS=['es','en','pt'];
+let lg=localStorage.lg||(LS.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'es');
+const D={
+tag:['Haz perchadas, sube de rango y compite.','Do push-ups, climb the ranks and compete.','Faça flexões, suba de rank e dispute.'],
+em:['Correo','Email','E-mail'],pw:['Contraseña','Password','Senha'],nk:['Apodo (opcional)','Nickname (optional)','Apelido (opcional)'],
+show:['Ver','Show','Ver'],go:['Continuar','Continue','Continuar'],goo:['Entrar con Google','Continue with Google','Entrar com Google'],
+weak:['Usa al menos 6 letras o números','Use at least 6 characters','Use pelo menos 6 caracteres'],
+bad:['Correo o contraseña incorrectos','Wrong email or password','E-mail ou senha incorretos'],
+err:['Algo salió mal. Intenta de nuevo','Something went wrong. Try again','Algo deu errado. Tente de novo'],
+nofb:['No hay conexión con Firebase. Pega tu configuración y abre la página desde tu sitio (https).','No Firebase connection. Paste your config and open the page from your site (https).','Sem conexão com o Firebase. Cole sua configuração e abra a página pelo seu site (https).'],
+tr:['Entrenar','Train','Treinar'],tp:['Tops','Tops','Tops'],pf:['Perfil','Profile','Perfil'],
+how_t:['Cómo hacerlo','How it works','Como funciona'],
+s1:['Apoya el celular de lado, a 1 o 2 metros.','Prop your phone sideways, 1-2 meters away.','Apoie o celular de lado, a 1 ou 2 metros.'],
+s2:['Ponte en plancha: la cámara se revisa sola.','Get in plank position: the camera checks itself.','Fique em prancha: a câmera se verifica sozinha.'],
+s3:['Cuando haya 3 puntos verdes, empieza solo.','When all 3 dots are green, it starts by itself.','Quando os pontos ficarem verdes, começa sozinho.'],
+cam:['Activar cámara','Turn on camera','Ativar câmera'],stop:['Terminar y guardar','Finish and save','Terminar e salvar'],
+c_cam:['Usa una cámara de mejor calidad','Use a better camera','Use uma câmera melhor'],
+c_fps:['El video va lento: cierra otras apps','Video is slow: close other apps','Vídeo lento: feche outros apps'],
+c_luz:['Busca una luz mejor','Find better lighting','Procure uma luz melhor'],
+c_cuerpo:['Aléjate hasta ver tu cuerpo completo','Move back until your full body is visible','Afaste-se até ver o corpo inteiro'],
+c_pos:['Ponte de lado, en plancha','Turn sideways, in plank','Fique de lado, em prancha'],
+ready:['¡Prepárate!','Get ready!','Prepare-se!'],now:['¡Ya! Baja y sube','Go! Down and up','Já! Desça e suba'],
+paused:['Pausado','Paused','Pausado'],straight:['Mantén el cuerpo recto','Keep your body straight','Mantenha o corpo reto'],
+saved:['Guardadas {n} perchadas (+{x} XP)','Saved {n} push-ups (+{x} XP)','Salvas {n} flexões (+{x} XP)'],
+none:['No hubo perchadas válidas','No valid push-ups','Nenhuma flexão válida'],
+wait:['No se pudo guardar. Espera 30 segundos','Could not save. Wait 30 seconds','Não foi possível salvar. Espere 30 segundos'],
+nocam:['Sin cámara. Revisa el permiso y que la página use https','No camera. Check permission and that the page uses https','Sem câmera. Verifique a permissão e se a página usa https'],
+banned:['Tu cuenta está baneada','Your account is banned','Sua conta foi banida'],
+lvl:['Nivel','Level','Nível'],streak:['Racha','Streak','Sequência'],days:['días','days','dias'],
+r_best:['Rachas','Streaks','Sequências'],r_total:['Perchadas','Push-ups','Flexões'],r_xp:['Nivel','Level','Nível'],r_rp:['Rango','Rank','Rank'],
+glob:['Global','Global','Global'],empty:['Aún no hay jugadores','No players yet','Ainda sem jogadores'],
+tot:['Perchadas totales','Total push-ups','Total de flexões'],bst:['Mejor racha','Best streak','Melhor sequência'],rk:['Rango','Rank','Rank'],
+out:['Salir','Log out','Sair'],rep:['Reportes sospechosos','Suspicious reports','Denúncias suspeitas'],pl:['Jugadores','Players','Jogadores'],
+ban:['Banear','Ban','Banir'],unb:['Desbanear','Unban','Desbanir'],ning:['Ninguno','None','Nenhum']};
+const RN={es:['Bronce','Plata','Oro','Platino','Diamante','Maestro','Leyenda'],en:['Bronze','Silver','Gold','Platinum','Diamond','Master','Legend'],pt:['Bronze','Prata','Ouro','Platina','Diamante','Mestre','Lenda']};
+const RT=[0,50,200,500,1200,3000,7000],RC=['#b8733a','#c0c8d0','#ffb020','#6fd3e8','#7aa8ff','#c78bff','#ff6b6b'];
+const t=k=>D[k][LS.indexOf(lg)];
+const ri=p=>RT.filter(r=>p>=r).length-1,rank=p=>RN[lg][ri(p)];
+const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
+const day=o=>{const d=new Date();d.setDate(d.getDate()+(o||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let me,ref,isAdm=false,cur='tr';
+const curStreak=()=>me.last==day()||me.last==day(-1)?me.streak:0;
+const ms=s=>$('ms').textContent=s;
+function apply(){document.documentElement.lang=lg;$('lg').value=lg;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p))}
+function sl(v){lg=v;localStorage.lg=v;apply();if(me){head();tab(cur)}}
+
+function tab(x){cur=x;['tr','tp','pf','ad'].forEach(y=>{$(y).classList.toggle('hide',y!=x);$('n_'+y).classList.toggle('g',y!=x)});
+ if(x=='tp')tops();if(x=='ad')admin();if(x=='pf')prof()}
+function head(){const n=lvl(me.xp),a=50*(n-1)**2,b=50*n*n,i=ri(me.rp);
+ $('hdc').innerHTML='<div class="k" style="border:0;padding:0"><b>'+esc(me.name)+'</b><span class="badge" style="background:'+RC[i]+'">'+rank(me.rp)+'</span></div><div class="mu">'+t('lvl')+' '+n+' · '+t('streak')+' '+curStreak()+' '+t('days')+' · '+esc(me.region)+'</div><div class="bar"><i style="width:'+Math.round((me.xp-a)/(b-a)*100)+'%"></i></div>';
+ if(me.banned){$('b1').disabled=true;ms(t('banned'))}}
+
+// ---- Cuentas ----
+const cr=()=>[$('em').value.trim(),$('pw').value];
+const er=x=>{const c=x.code||'';$('ae').textContent=c=='auth/weak-password'?t('weak'):/credential|password|user-not-found/.test(c)?t('bad'):t('err')};
+async function cont(){if(!FB){$('ae').textContent=t('nofb');return}const [e,p]=cr();localStorage.rg=$('rg').value;localStorage.nk=$('nk').value.trim();$('ae').textContent='';
+ try{await auth.signInWithEmailAndPassword(e,p)}
+ catch(x){if(/user-not-found|invalid-credential/.test(x.code)){try{await auth.createUserWithEmailAndPassword(e,p)}catch(y){er(y.code=='auth/email-already-in-use'?{code:'auth/wrong-password'}:y)}}else er(x)}}
+function goo(){if(!FB){$('ae').textContent=t('nofb');return}localStorage.rg=$('rg').value;localStorage.nk=$('nk').value.trim();auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(er)}
+FB&&auth.onAuthStateChanged(async u=>{
+ $('au').classList.toggle('hide',!!u);$('ap').classList.toggle('hide',!u);
+ if(!u){me=null;return}
+ ref=db.collection('users').doc(u.uid);
+ let s=await ref.get();
+ if(!s.exists){await ref.set({name:(localStorage.nk||u.displayName||u.email.split('@')[0]).slice(0,20),region:localStorage.rg||'Otro',xp:0,total:0,streak:0,best:0,rp:0,last:'',banned:false,lw:TS()});s=await ref.get()}
+ me=s.data();isAdm=u.email===ADMIN&&u.emailVerified;
+ $('n_ad').classList.toggle('hide',!isAdm);head();tab('tr');
+});
+
+// ---- Cámara y esqueleto ----
+const SD=[[11,13,15,23,27],[12,14,16,24,28]];
+const CN=[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+const CK=['cam','fps','luz','cuerpo','pos'];
+let pose,run=0,live=0,cnt=0,dn=0,lastRep=0,fl=0,okSince=0,fr=0,fps=0,lt=Date.now(),lum=0,cd=0;
+const sm=document.createElement('canvas');sm.width=32;sm.height=24;
+const ang=(a,b,c)=>{let d=Math.abs((Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x))*180/Math.PI);return d>180?360-d:d};
+function bright(){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return s/(d.length/4)}
+function draw(x,L){x.strokeStyle='#5ad1a3';x.lineWidth=4;CN.forEach(([a,b])=>{if(L[a].visibility>.4&&L[b].visibility>.4){x.beginPath();x.moveTo(L[a].x*480,L[a].y*360);x.lineTo(L[b].x*480,L[b].y*360);x.stroke()}})}
+
+async function cam(){
+ if(me.banned)return;
+ try{vd.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});await vd.play()}
+ catch(x){ms(t('nocam'));return}
+ pose=new Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+ pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.6,minTrackingConfidence:.6});
+ pose.onResults(res);run=1;$('b1').classList.add('hide');$('b3').classList.remove('hide');
+ (async function f(){if(!run)return;await pose.send({image:vd});requestAnimationFrame(f)})();
+}
+function res(r){
+ const x=$('cv').getContext('2d');x.drawImage(r.image,0,0,480,360);
+ fr++;if(Date.now()-lt>=1000){fps=fr;fr=0;lt=Date.now();lum=bright()}
+ const L=r.poseLandmarks,c={cam:vd.videoWidth>=480,fps:fps>=15,luz:lum>60&&lum<220,cuerpo:false,pos:false};let e=null;
+ if(L){
+  const sc=SD.map(s=>Math.min(...s.map(i=>L[i].visibility))),k=sc[0]>=sc[1]?0:1;
+  c.cuerpo=sc[k]>.5;
+  if(c.cuerpo){const [S,E,W,H,A]=SD[k].map(i=>L[i]);
+   c.pos=Math.abs(S.x-A.x)*480>1.3*Math.abs(S.y-A.y)*360;
+   e={el:ang(S,E,W),bd:ang(S,H,A)}}
+  draw(x,L);
+ }
+ const bad=CK.find(k=>!c[k]);
+ $('ck').innerHTML=CK.map(k=>'<i class="dot'+(c[k]?' on':'')+'"></i>').join('');
+ okSince=bad?0:(okSince||Date.now());
+ if(!live){
+  if(bad){clearTimeout(cd);cd=0;ms(t('c_'+bad))}
+  else if(!cd&&Date.now()-okSince>1500){ms(t('ready'));cd=setTimeout(go,3000)}
+  return}
+ if(bad){ms(t('paused')+': '+t('c_'+bad));return}
+ if(e.bd<=150){ms(t('straight'));return}
+ ms(t('now'));
+ const n=Date.now();
+ if(e.el<90)dn=1;
+ if(dn&&e.el>155){dn=0;if(n-lastRep<600)fl++;else{cnt++;lastRep=n;$('ct').textContent=cnt}}
+}
+function go(){live=1;cd=0;cnt=0;fl=0;dn=0;lastRep=0;$('ct').textContent=0}
+async function fin(){
+ clearTimeout(cd);cd=0;live=0;run=0;vd.srcObject.getTracks().forEach(x=>x.stop());
+ $('b3').classList.add('hide');$('b1').classList.remove('hide');
+ if(fl>=3)db.collection('reports').add({uid:auth.currentUser.uid,name:me.name,why:'Ritmo imposible ('+fl+')',t:TS()}).catch(()=>{});
+ if(!cnt){ms(t('none'));return}
+ const d0=day(),st=me.last==d0?me.streak:(me.last==day(-1)?me.streak+1:1),best=Math.max(me.best,st),total=me.total+cnt;
+ const d={total,streak:st,best,xp:me.xp+cnt*10+(me.last==d0?0:5*st),rp:total+best*10,last:d0,lw:TS()};
+ try{await ref.update(d);me={...me,...d};head();ms(t('saved').replace('{n}',cnt).replace('{x}',cnt*10))}
+ catch(x){ms(t('wait'))}
+}
+
+// ---- Tops ----
+let tt='best',ts='g';
+const TT={best:'best',total:'total',xp:'xp',rp:'rp'},TK={best:'r_best',total:'r_total',xp:'r_xp',rp:'r_rp'};
+async function tops(){
+ const f=tt;let q=db.collection('users');
+ q=ts=='r'?q.where('region','==',me.region).limit(200):q.orderBy(f,'desc').limit(30);
+ const s=await q.get(),a=s.docs.map(d=>d.data()).filter(u=>!u.banned).sort((p,o)=>o[f]-p[f]).slice(0,20);
+ $('tp').innerHTML='<div class="row">'+Object.keys(TT).map(k=>'<button class="'+(k==tt?'':'g')+'" onclick="tt=\''+k+'\';tops()">'+t(TK[k])+'</button>').join('')+'</div>'
+ +'<div class="row"><button class="'+(ts=='g'?'':'g')+'" onclick="ts=\'g\';tops()">'+t('glob')+'</button><button class="'+(ts=='r'?'':'g')+'" onclick="ts=\'r\';tops()">'+esc(me.region)+'</button></div>'
+ +'<div class="c">'+(a.map((u,i)=>'<div class="k"><span>'+(i+1)+'. '+esc(u.name)+'</span><b>'+(f=='xp'?t('lvl')+' '+lvl(u.xp):f=='rp'?'<span class="badge" style="background:'+RC[ri(u.rp)]+'">'+rank(u.rp)+'</span>':u[f])+'</b></div>').join('')||'<div class="mu">'+t('empty')+'</div>')+'</div>';
+}
+
+// ---- Perfil ----
+function prof(){
+ $('pf').innerHTML='<div class="c">'+[[t('lvl'),lvl(me.xp)],['XP',me.xp],[t('rk'),rank(me.rp)],[t('tot'),me.total],[t('streak'),curStreak()],[t('bst'),me.best]].map(([a,b])=>'<div class="k"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div><button class="g" onclick="auth.signOut()">'+t('out')+'</button>';
+}
+
+// ---- Admin ----
+async function admin(){
+ const [u,r]=await Promise.all([db.collection('users').limit(50).get(),db.collection('reports').orderBy('t','desc').limit(20).get()]);
+ $('ad').innerHTML='<div class="c"><b>'+t('rep')+'</b>'+(r.docs.map(d=>'<div class="k"><span>'+esc(d.data().name)+': '+esc(d.data().why)+'</span></div>').join('')||'<div class="mu">'+t('ning')+'</div>')+'</div>'
+ +'<div class="c"><b>'+t('pl')+'</b>'+u.docs.map(d=>{const x=d.data();return '<div class="k"><span>'+esc(x.name)+(x.banned?' 🚫':'')+'</span><button class="sm" onclick="ban(\''+d.id+'\','+!x.banned+')">'+(x.banned?t('unb'):t('ban'))+'</button></div>'}).join('')+'</div>';
+}
+const ban=(id,b)=>db.collection('users').doc(id).update({banned:b}).then(admin);
+apply();if(!FB)$('ae').textContent=t('nofb');
+</script>
+</body></html>
