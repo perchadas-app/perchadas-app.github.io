@@ -6,13 +6,39 @@ ch0:['Reto: levanta tu mano derecha','Challenge: raise your right hand','Desafio
 ch1:['Reto: levanta tu mano izquierda','Challenge: raise your left hand','Desafio: levante a mão esquerda'],
 ch2:['Reto: levanta las dos manos','Challenge: raise both hands','Desafio: levante as duas mãos'],
 plank:['¡Bien! Ponte en plancha, empieza en 6 segundos','Good! Get in plank, it starts in 6 seconds','Boa! Fique em prancha, começa em 6 segundos'],
+rst:['Reiniciando cámara...','Restarting camera...','Reiniciando câmera...'],
 s1:['Apoya el celular a 2 metros y que se vea tu cuerpo completo.','Prop your phone 2 meters away, full body visible.','Apoie o celular a 2 metros, corpo inteiro visível.'],
 s2:['Con los 3 puntos verdes, haz el reto que te pida.','With all 3 dots green, do the challenge it asks.','Com os 3 pontos verdes, faça o desafio pedido.'],
 s3:['Luego ponte en plancha y empieza solo.','Then get in plank and it starts by itself.','Depois fique em prancha e começa sozinho.']});
 const CK2=['cam','luz','cuerpo'];
-let ph=0,ch=0,chT=0,okC=0,ctr=0;
+let ph=0,ch=0,chT=0,okC=0,ctr=0,gen=0,busy=0,lastRes=0,lim=30000,wd=0;
 function bright(){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/v.length;ctr=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return m}
+function mk(){
+ gen++;busy=0;
+ try{if(pose)Promise.resolve(pose.close()).catch(()=>{})}catch(x){}
+ pose=new Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+ pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.6,minTrackingConfidence:.6});
+ pose.onResults(res);lastRes=Date.now()}
+async function cam(){
+ if(me.banned)return;
+ try{vd.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});await vd.play()}
+ catch(x){ms(t('nocam'));return}
+ lim=30000;mk();run=1;ph=0;
+ $('b1').classList.add('hide');$('b3').classList.remove('hide');
+ clearInterval(wd);
+ wd=setInterval(()=>{
+  if(!run){clearInterval(wd);return}
+  if(vd.paused)vd.play().catch(()=>{});
+  if(Date.now()-lastRes>lim){ms(t('rst'));lim=12000;mk()}
+ },2000);
+ (function pump(){
+  if(!run)return;
+  if(!busy&&vd.readyState>=2){busy=1;const g=gen;pose.send({image:vd}).catch(()=>{}).then(()=>{if(g==gen)busy=0})}
+  setTimeout(pump,30)
+ })();
+}
 function res(r){
+ lastRes=Date.now();lim=4000;
  const x=$('cv').getContext('2d');x.drawImage(r.image,0,0,480,360);
  if(Date.now()-lt>=1000){lt=Date.now();lum=bright()}
  const L=r.poseLandmarks,c={cam:vd.videoWidth>0,luz:lum>40&&lum<235&&ctr>12,cuerpo:false};let e=null;
