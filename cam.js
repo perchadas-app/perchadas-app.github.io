@@ -11,15 +11,19 @@ s1:['Apoya el celular a 2 metros y que se vea tu cuerpo completo.','Prop your ph
 s2:['Con los 3 puntos verdes, haz el reto que te pida.','With all 3 dots green, do the challenge it asks.','Com os 3 pontos verdes, faça o desafio pedido.'],
 s3:['Luego ponte en plancha y empieza solo.','Then get in plank and it starts by itself.','Depois fique em prancha e começa sozinho.']});
 const CK2=['cam','luz','cuerpo'];
-let ph=0,ch=0,chT=0,okC=0,ctr=0,gen=0,busy=0,lastRes=0,lim=30000,wd=0,hold={},lastL=null,lastLT=0,ael=null,lostT=0;
+let ph=0,ch=0,chT=0,okC=0,ctr=0,gen=0,busy=0,lastRes=0,lim=30000,wd=0,hold={},lastL=null,lastW=null,lastLT=0,ael=null,lostT=0;
 function deb(k,raw,grace){
   const n=Date.now(),h=hold[k]||(hold[k]={v:false,f:0});
   if(raw){h.f=0;h.v=true}
   else{if(!h.f)h.f=n;if(n-h.f>grace)h.v=false}
   return h.v;
 }
-function bright(
-){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/v.length;ctr=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return m}
+function ang3(a,b,c){
+  const u=[a.x-b.x,a.y-b.y,a.z-b.z],v=[c.x-b.x,c.y-b.y,c.z-b.z];
+  const d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],n=Math.hypot(u[0],u[1],u[2])*Math.hypot(v[0],v[1],v[2]);
+  return n?Math.acos(Math.max(-1,Math.min(1,d/n)))*180/Math.PI:180;
+}
+function bright(){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/v.length;ctr=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return m}
 function mk(){
  gen++;busy=0;
  try{if(pose)Promise.resolve(pose.close()).catch(()=>{})}catch(x){}
@@ -30,7 +34,7 @@ async function cam(){
  if(me.banned)return;
  try{vd.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});await vd.play()}
  catch(x){ms(t('nocam'));return}
- lim=30000;mk();run=1;ph=0;hold={};lastL=null;ael=null;
+ lim=30000;mk();run=1;ph=0;hold={};lastL=null;lastW=null;ael=null;
  $('b1').classList.add('hide');$('b3').classList.remove('hide');
  clearInterval(wd);
  wd=setInterval(()=>{
@@ -49,14 +53,17 @@ function res(r){
  const x=$('cv').getContext('2d');x.drawImage(r.image,0,0,480,360);
  if(now-lt>=1000){lt=now;lum=bright()}
  let L=r.poseLandmarks;
- if(L){lastL=L;lastLT=now}else if(lastL&&now-lastLT<700)L=lastL;
+ let W=r.poseWorldLandmarks;
+ if(L){lastL=L;lastW=W;lastLT=now}else if(lastL&&now-lastLT<700){L=lastL;W=lastW}
  const c={cam:vd.videoWidth>0,luz:deb('luz',lum>35&&lum<240&&ctr>10,900),cuerpo:false};let e=null;
  if(L){
   const sc=SD.map(s=>Math.min(...s.map(i=>L[i].visibility))),k=sc[0]>=sc[1]?0:1,P=SD[k].map(i=>L[i]);
   const inside=P.every(p=>p.visibility>.3&&p.x>.005&&p.x<.995&&p.y>.005&&p.y<.995);
   c.cuerpo=deb('cuerpo',inside,1000);
-  const el=ang(P[0],P[1],P[2]);ael=ael==null?el:ael*.5+el*.5;
-  e={el:ael,bd:ang(P[0],P[3],P[4])};
+  let el=ang(P[0],P[1],P[2]),bd=ang(P[0],P[3],P[4]);
+  if(W&&W.length>=29){const Q=SD[k].map(i=>W[i]);el=Math.min(el,ang3(Q[0],Q[1],Q[2]));bd=Math.max(bd,ang3(Q[0],Q[3],Q[4]))}
+  ael=ael==null?el:ael*.5+el*.5;
+  e={el:ael,bd:bd};
   draw(x,L);
  }else{c.cuerpo=deb('cuerpo',false,1000)}
  const bad=CK2.find(k=>!c[k]);
@@ -75,10 +82,10 @@ function res(r){
   return}
  if(bad){ms(t('paused')+': '+t('c_'+bad));return}
  if(!e)return;
- if(e.bd<=145){ms(t('straight'));return}
- ms(t('now'));
- if(e.el<100)dn=1;
- if(dn&&e.el>150){dn=0;if(now-lastRep<600)fl++;else{cnt++;lastRep=now;$('ct').textContent=cnt}}
+ if(e.bd<=140){ms(t('straight')+' · '+Math.round(e.bd)+'°');return}
+ ms(t('now')+' · '+Math.round(e.el)+'°');
+ if(e.el<105)dn=1;
+ if(dn&&e.el>145){dn=0;if(now-lastRep<600)fl++;else{cnt++;lastRep=now;$('ct').textContent=cnt}}
 }
 function go(){live=1;cd=0;ph=0;cnt=0;fl=0;dn=0;lastRep=0;ael=null;$('ct').textContent=0}
 apply();
