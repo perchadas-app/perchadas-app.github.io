@@ -18,7 +18,8 @@ function deb(k,raw,grace){
   else{if(!h.f)h.f=n;if(n-h.f>grace)h.v=false}
   return h.v;
 }
-function bright(){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/v.length;ctr=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return m}
+function bright(
+){const q=sm.getContext('2d');q.drawImage($('cv'),0,0,32,24);const d=q.getImageData(0,0,32,24).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);const m=v.reduce((a,b)=>a+b)/v.length;ctr=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return m}
 function mk(){
  gen++;busy=0;
  try{if(pose)Promise.resolve(pose.close()).catch(()=>{})}catch(x){}
