@@ -107,8 +107,16 @@
     setM('');
     try{
       var n=await db.collection('names').doc(v.toLowerCase()).get();
-      if(!n.exists){setM(t('am_nf'));return}
-      var to=n.data().uid;
+      var to=null;
+      if(n.exists)to=n.data().uid;
+      else{
+        var tries=[v,v.charAt(0).toUpperCase()+v.slice(1).toLowerCase(),v.toLowerCase()];
+        for(var i=0;i<tries.length&&!to;i++){
+          var q=await db.collection('users').where('name','==',tries[i]).limit(1).get();
+          if(q.docs.length)to=q.docs[0].id;
+        }
+      }
+      if(!to){setM(t('am_nf'));return}
       if(to===uid){setM(t('am_me'));return}
       var a=await db.collection('requests').doc(uid+'_'+to).get();
       var b=await db.collection('requests').doc(to+'_'+uid).get();
