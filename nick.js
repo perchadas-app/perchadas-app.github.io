@@ -63,4 +63,75 @@
   }
   window.nickRand=randName;
 
-  /* Pantalla para elegir apodo (cuentas n
+  /* Pantalla para elegir apodo (cuentas nuevas) */
+  function askNick(r,data){
+    return new Promise(function(resolve){
+      var u=auth.currentUser;
+      var pre=String(localStorage.nk||u.displayName||u.email.split('@')[0]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16);
+      var o=document.createElement('div');o.className='ovl';o.id='nkov';
+      o.innerHTML='<div class="ovb"><h2>'+t('nk_t')+'</h2><div class="mu">'+t('nk_h')+'</div>'+
+        '<div class="nkrow"><input maxlength="16" autocapitalize="off" autocomplete="off" value="'+pre+'"><button class="dice" type="button" title="'+t('nk_dice')+'"><span>🎲</span></button></div>'+
+        '<div class="nkerr"></div><button class="nkgo">'+t('nk_go')+'</button></div>';
+      document.body.appendChild(o);
+      var inp=o.querySelector('input'),err=o.querySelector('.nkerr'),btn=o.querySelector('.nkgo'),dice=o.querySelector('.dice');
+      dice.onclick=function(){
+        inp.value=randName();err.textContent='';
+        dice.classList.remove('rl');void dice.offsetWidth;dice.classList.add('rl');
+      };
+      btn.onclick=async function(){
+        var v=inp.value.trim(),why=check(v);
+        if(why){err.textContent=t(why);return}
+        btn.disabled=true;err.textContent='';
+        try{
+          var k=v.toLowerCase();
+          var s=await db.collection('names').doc(k).get();
+          if(s.exists){err.textContent=t('nk_taken');btn.disabled=false;return}
+          var b=db.batch();
+          b.set(r,Object.assign({},data,{name:v,nk:k}));
+          b.set(db.collection('names').doc(k),{uid:u.uid});
+          await b.commit();
+          o.remove();resolve();
+        }catch(e){
+          err.textContent=(e&&e.code==='permission-denied')?t('nk_taken'):t('nk_err');
+          btn.disabled=false;
+        }
+      };
+    });
+  }
+  try{
+    var DR=firebase.firestore.DocumentReference.prototype,os=DR.set;
+    DR.set=function(data,opt){
+      if(this.path&&this.path.indexOf('users/')===0&&data&&data.total===0&&!data.nk)return askNick(this,data);
+      return os.apply(this,arguments);
+    };
+  }catch(e){}
+
+  /* Cuentas que ya existían: reservar su apodo una vez */
+  var claiming=false;
+  function claim(){
+    if(claiming||!me||me.nk||me.banned)return;
+    claiming=true;
+    var k=String(me.name).toLowerCase();
+    if(!/^[a-z0-9_]{3,16}$/.test(k))return;
+    var b=db.batch();
+    b.update(ref,{nk:k,lw:TS()});
+    b.set(db.collection('names').doc(k),{uid:auth.currentUser.uid});
+    b.commit().then(function(){me.nk=k}).catch(function(){});
+  }
+
+  /* Aviso de reglas al empezar la sesión */
+  function notice(){
+    try{if(sessionStorage.rl)return;sessionStorage.rl=1}catch(e){}
+    var o=document.createElement('div');o.className='ovl';
+    o.innerHTML='<div class="ovb"><h2>'+t('rl_t')+'</h2><div class="mu" style="font-size:15px;margin-bottom:10px">'+t('rl_b')+'</div><button>'+t('rl_ok')+'</button></div>';
+    document.body.appendChild(o);
+    o.querySelector('button').onclick=function(){o.remove()};
+  }
+
+  var h0=window.head;
+  window.head=function(){
+    h0.apply(this,arguments);
+    claim();
+    notice();
+  };
+})();
