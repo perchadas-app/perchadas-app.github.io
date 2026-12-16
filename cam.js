@@ -32,7 +32,7 @@ function mk(){
  pose.onResults(res);lastRes=Date.now()}
 async function cam(){
  if(me.banned)return;
- try{vd.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});await vd.play()}
+  try{vd.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}}});await vd.play()}
  catch(x){ms(t('nocam'));return}
  lim=30000;mk();run=1;ph=0;hold={};lastL=null;lastW=null;ael=null;
  $('b1').classList.add('hide');$('b3').classList.remove('hide');
@@ -50,7 +50,7 @@ async function cam(){
 }
 function res(r){
  const now=Date.now();lastRes=now;lim=4000;
- const x=$('cv').getContext('2d');x.drawImage(r.image,0,0,480,360);
+  const x=$('cv').getContext('2d');x.setTransform(2,0,0,2,0,0);x.drawImage(r.image,0,0,480,360);
  if(now-lt>=1000){lt=now;lum=bright()}
  let L=r.poseLandmarks;
  let W=r.poseWorldLandmarks;
