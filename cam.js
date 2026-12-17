@@ -63,7 +63,7 @@ function res(r){
   let el=ang(P[0],P[1],P[2]),bd=ang(P[0],P[3],P[4]);
   if(W&&W.length>=29){const Q=SD[k].map(i=>W[i]);el=Math.min(el,ang3(Q[0],Q[1],Q[2]));bd=Math.max(bd,ang3(Q[0],Q[3],Q[4]))}
   ael=ael==null?el:ael*.5+el*.5;
-  e={el:ael,bd:bd};
+    e={el:ael,bd:(P[4].visibility<.5?180:bd)};
   draw(x,L);
  }else{c.cuerpo=deb('cuerpo',false,1000)}
  const bad=CK2.find(k=>!c[k]);
