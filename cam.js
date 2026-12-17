@@ -58,7 +58,7 @@ function res(r){
  const c={cam:vd.videoWidth>0,luz:deb('luz',lum>35&&lum<240&&ctr>10,900),cuerpo:false};let e=null;
  if(L){
   const sc=SD.map(s=>Math.min(...s.map(i=>L[i].visibility))),k=sc[0]>=sc[1]?0:1,P=SD[k].map(i=>L[i]);
-  const lv=live?.12:.3,mg=live?-.05:.005,inside=P.every(p=>p.visibility>lv&&p.x>mg&&p.x<1-mg&&p.y>mg&&p.y<1-mg);
+    const lv=live?0:.3,mg=live?-.5:.005,inside=P.every(p=>p.visibility>lv&&p.x>mg&&p.x<1-mg&&p.y>mg&&p.y<1-mg);
     c.cuerpo=deb('cuerpo',inside,live?3000:1000);
   let el=ang(P[0],P[1],P[2]),bd=ang(P[0],P[3],P[4]);
   if(W&&W.length>=29){const Q=SD[k].map(i=>W[i]);el=Math.min(el,ang3(Q[0],Q[1],Q[2]));bd=Math.max(bd,ang3(Q[0],Q[3],Q[4]))}
