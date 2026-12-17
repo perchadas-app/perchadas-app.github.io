@@ -1,6 +1,6 @@
 // Camara estable: cuerpo completo, imagen clara y reto en vivo (anti-video)
 Object.assign(D,{
-c_cuerpo:['Aléjate hasta que se vea tu cuerpo completo','Move back until your full body is visible','Afaste-se até ver o corpo inteiro'],
+c_cuerpo:['Ponte frente a la cámara y no apoyes las rodillas en el piso','Get in view and keep your knees off the floor','Fique à frente da câmera e não apoie os joelhos no chão'],
 c_luz:['Busca un lugar más claro y limpia la lente','Find a brighter spot and clean the lens','Procure um lugar mais claro e limpe a lente'],
 ch0:['Reto: levanta tu mano derecha','Challenge: raise your right hand','Desafio: levante a mão direita'],
 ch1:['Reto: levanta tu mano izquierda','Challenge: raise your left hand','Desafio: levante a mão esquerda'],
